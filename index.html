@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Endgame</title>
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Endgame">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#111111,#f2f2f2);--mute:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e4e4e4,#2c2c2c);--panel:light-dark(#f3f3f3,#1c1c1c);--red:#e3261b;--blue:#1f5eff;--soft:light-dark(#dfe7ff,#1d2a4d);--face:#fbfbf8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header.band{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top,0px))}
+.wrap{max-width:1000px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 16px}
+p{margin:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.sub{color:var(--mute);margin-top:6px}
+.streak{text-align:right}
+.streak b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;font-weight:800}
+.streak span{color:var(--mute)}
+@media(max-width:600px){.streak{text-align:left}}
+#sync{font-size:13px;color:var(--mute);margin-top:4px}
+#sync.off{color:var(--red)}
+
+/* clock */
+.clock{margin:28px auto 0;max-width:760px}
+.plungers{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 10%}
+.plungers button{height:56px;border-radius:12px 12px 0 0;border:0;font:800 17px Archivo,sans-serif;color:#fff;cursor:pointer;transform:translateY(10px);transition:transform .15s}
+.plungers button[aria-pressed=true]{transform:translateY(22px)}
+.plungers button:disabled{cursor:not-allowed;opacity:.55}
+#bStudy{background:var(--blue)}
+#bChess{background:#3a3a3a}
+.case{background:linear-gradient(#2a2a2a,#141414);border-radius:28px;padding:clamp(14px,3vw,28px);box-shadow:0 18px 0 -8px light-dark(#d9d9d9,#000)}
+.faces{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,28px)}
+.face{background:var(--face);color:#111;border-radius:18px;padding:clamp(10px,2.4vw,22px);text-align:center;position:relative;border:4px solid #0000}
+#fStudy.on{border-color:var(--blue)}
+#fChess.on{border-color:#111}
+#fChess.over{background:#ffe5e2;border-color:var(--red)}
+.face svg{width:100%;max-width:220px;display:block;margin:0 auto}
+.track{fill:none;stroke:#e5e5e0;stroke-width:9}
+.arc{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
+#aStudy{stroke:var(--blue)}#aChess{stroke:#111}.over #aChess{stroke:var(--red)}
+.num{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
+.lab{font:600 9px Archivo,sans-serif;fill:#666}
+.face h3{margin:6px 0 0;font-size:17px}
+.face p{font-size:14px;color:#555;min-height:2.6em}
+.over p{color:#a3140b;font-weight:600}
+.flag{position:absolute;top:10px;right:12px;width:14px;height:20px;background:var(--red);clip-path:polygon(0 0,100% 30%,0 60%);opacity:0}
+.over .flag{opacity:1}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+button.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:600 16px Archivo,sans-serif;cursor:pointer}
+.case button.btn{color:#fff}
+button.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#note{text-align:center;color:var(--mute);margin-top:14px;min-height:1.5em}
+
+/* stats */
+.grey{background:var(--panel)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
+.figs b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
+.figs span{color:var(--mute);font-size:14px}
+.figs .bad b{color:var(--red)}
+
+/* calendar */
+.calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calhead h2{margin:0}
+.calhead div{display:flex;gap:8px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--mute);text-align:center}
+.day{min-height:64px;border-radius:10px;background:var(--panel);border:2px solid #0000;padding:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.day:disabled{cursor:default;opacity:.45}
+.day .n{font-size:13px;font-weight:600}
+.day .h{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.day.kept{background:var(--blue);color:#fff}
+.day.part{background:var(--soft)}
+.day.miss .n::after{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-left:5px;vertical-align:middle}
+.day.today{border-color:var(--ink)}
+.day.sel{outline:3px solid var(--red);outline-offset:1px}
+.blank{min-height:64px}
+.key{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--mute);margin-top:12px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#detail{margin-top:18px;padding:16px;border-radius:12px;background:var(--panel)}
+#detail h3{margin:0 0 8px;font-size:18px}
+#detail ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+@media(max-width:480px){.day{min-height:52px;padding:4px}.day .h{font-size:11px}.cal{gap:4px}}
+
+/* tools */
+.tools .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px}
+form{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input,select{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em}
+.codebox{font:800 20px Archivo,sans-serif;letter-spacing:.04em;word-break:break-all;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+
+/* setup */
+#setup{min-height:100vh;display:grid;place-items:center}
+#setup .card{max-width:440px;display:grid;gap:18px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<section class="band" id="setup" hidden>
+  <div class="card">
+    <h1>Endgame</h1>
+    <p id="setupText">Study first, then chess. Make a new clock, or join one with its code.</p>
+    <button class="btn solid" id="bNew">Make a new clock</button>
+    <form id="fJoin">
+      <label>Already have a code?<input id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="e.g. KQ7M-2XRP-..."></label>
+      <button class="btn" type="submit">Join</button>
+      <p class="msg" id="joinMsg"></p>
+    </form>
+  </div>
+</section>
+
+<main id="app" hidden>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1>Endgame</h1>
+      <p class="sub" id="today">Today</p>
+      <p id="sync">Connecting…</p>
+    </div>
+    <div class="streak"><b id="streak">0</b><span>days in a row</span></div>
+  </div>
+
+  <div class="clock">
+    <div class="plungers">
+      <button id="bStudy" aria-pressed="false">Study</button>
+      <button id="bChess" aria-pressed="false">Chess</button>
+    </div>
+    <div class="case">
+      <div class="faces">
+        <div class="face" id="fStudy">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="50"/>
+            <circle class="arc" id="aStudy" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" opacity="0"/>
+            <text class="num" id="tStudy" x="60" y="64" text-anchor="middle">0:00:00</text>
+            <text class="lab" x="60" y="82" text-anchor="middle">studied today</text>
+          </svg>
+          <h3>Study</h3>
+          <p id="pStudy"></p>
+        </div>
+        <div class="face" id="fChess">
+          <span class="flag"></span>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="50"/>
+            <circle class="arc" id="aChess" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" opacity="0"/>
+            <text class="num" id="tChess" x="60" y="64" text-anchor="middle">0:40:00</text>
+            <text class="lab" id="lChess" x="60" y="82" text-anchor="middle">chess left</text>
+          </svg>
+          <h3>Chess</h3>
+          <p id="pChess">Opens after study</p>
+        </div>
+      </div>
+      <div class="ctrl"><button class="btn" id="bStop" hidden>Stop timer</button></div>
+    </div>
+    <p id="note"></p>
+  </div>
+</header>
+
+<section class="band grey">
+  <div class="wrap figs">
+    <div><b id="wStudy">0m</b><span>studied in the last 7 days</span></div>
+    <div><b id="wChess">0m</b><span>chess in the last 7 days</span></div>
+    <div id="wOverBox"><b id="wOver">0m</b><span>chess over the limit, last 7 days</span></div>
+    <div><b id="best">0</b><span>best streak</span></div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="calhead">
+      <h2 id="calTitle">Calendar</h2>
+      <div>
+        <button class="btn" id="calPrev" aria-label="Previous month">‹</button>
+        <button class="btn" id="calNext" aria-label="Next month">›</button>
+      </div>
+    </div>
+    <div class="cal" id="cal"></div>
+    <div class="key">
+      <span><i style="background:var(--blue)"></i>Goal met, chess on time</span>
+      <span><i style="background:var(--soft)"></i>Some study</span>
+      <span><i style="background:var(--red);border-radius:50%"></i>Missed</span>
+    </div>
+    <div id="detail"></div>
+  </div>
+</section>
+
+<section class="band tools grey">
+  <div class="wrap">
+    <div>
+      <h2>Add or fix time</h2>
+      <form id="fAdj">
+        <div class="two">
+          <label>Day<input type="date" id="adjDate" required></label>
+          <label>For<select id="adjMode"><option value="study">Study</option><option value="chess">Chess</option></select></label>
+        </div>
+        <label>Minutes (a minus takes time away)<input type="number" id="adjMin" step="1" value="30" required></label>
+        <div class="ctrl" style="justify-content:start;margin:0">
+          <button class="btn solid" type="submit">Save</button>
+          <button class="btn" type="button" id="bUndo">Undo last session</button>
+        </div>
+        <p class="msg" id="adjMsg"></p>
+      </form>
+    </div>
+    <div>
+      <h2>Daily plan</h2>
+      <form id="fSet">
+        <div class="two">
+          <label>Study goal (minutes)<input type="number" id="setStudy" min="1" max="720" value="100" required></label>
+          <label>Chess limit (minutes)<input type="number" id="setChess" min="0" max="720" value="40" required></label>
+        </div>
+        <div class="ctrl" style="justify-content:start;margin:0"><button class="btn solid" type="submit">Save plan</button></div>
+        <p class="msg" id="setMsg">A day counts when the study goal is met and chess stays within the limit. Extra study always counts.</p>
+      </form>
+    </div>
+    <div>
+      <h2>Share this clock</h2>
+      <p class="msg" style="margin-bottom:8px">Anyone with this code sees and uses the same clock. Keep it in the family.</p>
+      <div class="codebox" id="codeShow"></div>
+      <div class="ctrl" style="justify-content:start">
+        <button class="btn" id="bCopy">Copy link</button>
+        <button class="btn" id="bLeave">Use another code</button>
+      </div>
+      <p class="msg" id="shareMsg"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const hms = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
+const hm = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '') : m + 'm'; };
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const DEF = { plan: { study: 100, chess: 40 }, timer: { mode: null }, days: {} };
+
+/* ---------- code + server ---------- */
+const CFG = window.ENDGAME || {};
+const online = !!(CFG.url && CFG.key);
+const LS = 'endgame-code';
+let code = null;
+
+function clean(c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function pretty(c) { return c.match(/.{1,4}/g).join('-'); }
+function newCode() {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(20));
+  return Array.from(b, x => abc[x % abc.length]).join('');
+}
+
+async function rpc(fn, body) {
+  const r = await fetch(CFG.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CFG.key, Authorization: 'Bearer ' + CFG.key },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('Server said ' + r.status);
+  return r.json();
+}
+// Without a server (testing), keep data in this browser only.
+const server = online ? {
+  get: c => rpc('get_clock', { p_code: c }),
+  save: (c, data, version) => rpc('save_clock', { p_code: c, p_data: data, p_version: version })
+} : {
+  get: async c => { try { return JSON.parse(localStorage.getItem('endgame-local-' + c)); } catch (e) { return null; } },
+  save: async (c, data, version) => {
+    let cur = null; try { cur = JSON.parse(localStorage.getItem('endgame-local-' + c)); } catch (e) {}
+    if ((cur ? cur.version : 0) !== version) return { ok: false };
+    localStorage.setItem('endgame-local-' + c, JSON.stringify({ data, version: version + 1 }));
+    return { ok: true, version: version + 1 };
+  }
+};
+
+let S = structuredClone(DEF), ver = 0, ready = false, busy = false, alerted = {};
+let lastOk = 0;
+
+function adopt(row) {
+  if (!row) { S = structuredClone(DEF); ver = 0; return; }
+  S = Object.assign(structuredClone(DEF), row.data || {});
+  ver = row.version || 0;
+}
+async function pull() {
+  try {
+    const row = await server.get(code);
+    if (!row || (row.version || 0) !== ver || !ready) { adopt(row); }
+    ready = true; lastOk = Date.now(); setSync(); render();
+  } catch (e) { setSync(e); }
+}
+// Change the shared state safely: if another device saved first, reload and redo.
+async function act(fn) {
+  if (!ready || busy) return;
+  busy = true;
+  try {
+    for (let i = 0; i < 5; i++) {
+      const d = structuredClone(S);
+      const out = fn(d);
+      if (out === false) break;
+      trim(d);
+      const res = await server.save(code, d, ver);
+      if (res && res.ok) { S = d; ver = res.version; lastOk = Date.now(); break; }
+      adopt(await server.get(code));
+    }
+    setSync();
+  } catch (e) { setSync(e); }
+  busy = false; render();
+}
+function trim(d) {
+  const cut = new Date(); cut.setDate(cut.getDate() - 21);
+  for (const k in d.days) if (parseKey(k) < cut && d.days[k].sessions) delete d.days[k].sessions;
+}
+function setSync(e) {
+  const el = $('sync');
+  if (e) { el.textContent = 'Offline: changes will not save until the connection is back.'; el.className = 'off'; return; }
+  el.className = online ? '' : 'off';
+  el.textContent = online ? 'Synced' : 'Test mode: saved in this browser only';
+}
+
+/* ---------- time maths ---------- */
+const sg = () => S.plan.study * 60, cc = () => S.plan.chess * 60;
+function dayTotals(k) {
+  const d = S.days[k] || {}, t = S.timer;
+  const run = t.mode && keyOf(new Date(t.startedAt)) === k ? (Date.now() - t.startedAt) / 1000 : 0;
+  return { study: (d.study || 0) + (t.mode === 'study' ? run : 0), chess: (d.chess || 0) + (t.mode === 'chess' ? run : 0) };
+}
+const isKept = x => x.study >= sg() && x.chess <= cc();
+function streaks() {
+  const today = keyOf(new Date());
+  let cur = 0; const d = new Date(); d.setDate(d.getDate() - 1);
+  while (isKept(dayTotals(keyOf(d)))) { cur++; d.setDate(d.getDate() - 1); }
+  if (isKept(dayTotals(today))) cur++;
+  const ks = Object.keys(S.days).concat(today).sort();
+  let best = 0, run = 0, prev = null;
+  for (const k of new Set(ks)) {
+    if (!isKept(dayTotals(k))) { run = 0; prev = null; continue; }
+    run = prev && (parseKey(k) - parseKey(prev)) / 864e5 === 1 ? run + 1 : 1;
+    prev = k; best = Math.max(best, run);
+  }
+  return { cur, best: Math.max(best, cur) };
+}
+
+/* ---------- actions ---------- */
+function addTo(d, key, mode, secs, session) {
+  const x = d.days[key] || (d.days[key] = { study: 0, chess: 0, sessions: [] });
+  x[mode] = Math.max(0, (x[mode] || 0) + secs);
+  x.sessions = [...(x.sessions || []), session].slice(-30);
+}
+function stopIn(d) {
+  const t = d.timer;
+  if (!t || !t.mode) return;
+  const end = Date.now(), secs = Math.round((end - t.startedAt) / 1000);
+  if (secs > 0) addTo(d, keyOf(new Date(t.startedAt)), t.mode, secs, { m: t.mode, s: t.startedAt, e: end, secs });
+  d.timer = { mode: null };
+}
+function press(mode) {
+  unlockAudio();
+  act(d => {
+    if (d.timer.mode === mode) { stopIn(d); return; }
+    stopIn(d);
+    d.timer = { mode, startedAt: Date.now() };
+  }).then(() => { alerted = {}; });
+}
+$('bStudy').addEventListener('click', () => press('study'));
+$('bChess').addEventListener('click', () => press('chess'));
+$('bStop').addEventListener('click', () => act(d => { if (!d.timer.mode) return false; stopIn(d); }));
+
+/* ---------- sound ---------- */
+let ac = null;
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
+function beep(times, freq) {
+  if (!ac) return;
+  for (let i = 0; i < times; i++) {
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.35;
+    o.frequency.value = freq; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.3, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.start(t); o.stop(t + 0.3);
+  }
+}
+
+/* ---------- render ---------- */
+let calMonth = new Date(); calMonth.setDate(1);
+let selKey = keyOf(new Date());
+
+function render() {
+  if (!ready) return;
+  const now = new Date(), k = keyOf(now), t = dayTotals(k), G = sg(), C = cc(), T = S.timer;
+  const open = t.study >= G, over = t.chess - C;
+  $('today').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + hm(G) + ' study, then ' + hm(C) + ' chess';
+
+  $('tStudy').textContent = hms(t.study);
+  $('aStudy').setAttribute('stroke-dasharray', Math.min(100, t.study / G * 100) + ' 100');
+  $('aStudy').setAttribute('opacity', t.study > 0 ? 1 : 0);
+  $('pStudy').textContent = open ? (t.study - G >= 60 ? 'Goal done, +' + hm(t.study - G) + ' extra' : 'Goal done. Chess is open.') : hm(G - t.study) + ' to go';
+  $('fStudy').classList.toggle('on', T.mode === 'study');
+
+  $('tChess').textContent = over > 0 ? '+' + hms(over) : hms(C - t.chess);
+  $('lChess').textContent = over > 0 ? 'over the limit' : 'chess left';
+  $('aChess').setAttribute('stroke-dasharray', (C ? Math.min(100, t.chess / C * 100) : 100) + ' 100');
+  $('aChess').setAttribute('opacity', t.chess > 0 ? 1 : 0);
+  $('fChess').classList.toggle('on', T.mode === 'chess');
+  $('fChess').classList.toggle('over', over > 0);
+  $('pChess').textContent = over > 0 ? 'Over by ' + hm(over) + '. Logged.' : open ? hm(C - t.chess) + ' left today' : 'Opens after study';
+
+  $('bStudy').setAttribute('aria-pressed', T.mode === 'study');
+  $('bChess').setAttribute('aria-pressed', T.mode === 'chess');
+  $('bStudy').textContent = T.mode === 'study' ? 'Pause study' : 'Study';
+  $('bChess').textContent = T.mode === 'chess' ? 'Pause chess' : open ? 'Chess' : 'Chess (locked)';
+  $('bChess').disabled = !open && T.mode !== 'chess';
+  $('bStop').hidden = !T.mode;
+
+  $('note').textContent =
+    T.mode === 'study' ? 'Studying since ' + clock(T.startedAt) + '.' :
+    T.mode === 'chess' ? (over > 0 ? 'Time is up. Extra minutes count against the streak.' : 'Playing since ' + clock(T.startedAt) + '.') :
+    open ? (over > 0 ? 'Chess went over today.' : 'Study done. Press Chess when ready.') : 'Press Study to start the clock.';
+  if (T.mode === 'study' && open && !alerted.s) { alerted.s = 1; beep(2, 880); }
+  if (T.mode === 'chess' && C - t.chess <= 300 && over <= 0 && !alerted.w) { alerted.w = 1; beep(1, 660); }
+  if (T.mode === 'chess' && over > 0 && !alerted.c) { alerted.c = 1; beep(4, 520); }
+
+  const st = streaks();
+  $('streak').textContent = st.cur; $('best').textContent = st.best;
+  let ws = 0, wc = 0, wo = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(now); d.setDate(d.getDate() - i);
+    const x = dayTotals(keyOf(d));
+    ws += x.study; wc += x.chess; wo += Math.max(0, x.chess - C);
+  }
+  $('wStudy').textContent = hm(ws); $('wChess').textContent = hm(wc); $('wOver').textContent = hm(wo);
+  $('wOverBox').classList.toggle('bad', wo > 0);
+
+  renderCal();
+  if (!$('fSet').contains(document.activeElement)) { $('setStudy').value = S.plan.study; $('setChess').value = S.plan.chess; }
+}
+
+let lastCal = '';
+function renderCal() {
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), todayK = keyOf(new Date());
+  $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const firstK = Object.keys(S.days).sort()[0];
+  const cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => '<div class="dow">' + d + '</div>');
+  for (let i = 0; i < first; i++) cells.push('<div class="blank"></div>');
+  for (let d = 1; d <= n; d++) {
+    const k = keyOf(new Date(y, m, d)), x = dayTotals(k), future = k > todayK;
+    let cls = 'day';
+    if (!future && (x.study || x.chess)) cls += isKept(x) ? ' kept' : (k === todayK && x.chess <= cc()) ? ' part' : ' part miss';
+    else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
+    if (k === todayK) cls += ' today';
+    if (k === selKey) cls += ' sel';
+    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + '</span><span class="h">' + (x.study ? hm(x.study) : '') + '</span></button>');
+  }
+  const html = cells.join('');
+  if (html !== lastCal) { $('cal').innerHTML = html; lastCal = html; }
+  renderDetail();
+}
+function renderDetail() {
+  const x = dayTotals(selKey), d = S.days[selKey] || {}, C = cc(), G = sg();
+  const el = $('detail'); el.textContent = '';
+  const h = document.createElement('h3');
+  h.textContent = parseKey(selKey).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+  const p = document.createElement('p');
+  p.textContent = 'Study ' + hm(x.study) + (x.study > G ? ' (' + hm(x.study - G) + ' extra)' : '') + ' · Chess ' + hm(x.chess) + (x.chess > C ? ' (' + hm(x.chess - C) + ' over)' : '') + ' · ' + (isKept(x) ? 'Goal met' : x.study >= G ? 'Chess went over' : 'Study goal not met');
+  el.append(h, p);
+  if (d.sessions && d.sessions.length) {
+    const ul = document.createElement('ul');
+    d.sessions.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = (s.m === 'study' ? 'Study ' : 'Chess ') + (s.manual ? (s.secs < 0 ? '−' : '+') + hm(Math.abs(s.secs)) + ' added by hand' : clock(s.s) + '–' + clock(s.e) + ' (' + hm(s.secs) + ')');
+      ul.append(li);
+    });
+    el.append(ul);
+  }
+}
+$('cal').addEventListener('click', e => {
+  const b = e.target.closest('.day'); if (!b || b.disabled) return;
+  selKey = b.dataset.k; $('adjDate').value = selKey; lastCal = ''; renderCal();
+});
+$('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCal(); });
+$('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCal(); });
+
+/* ---------- forms ---------- */
+$('adjDate').value = keyOf(new Date());
+$('fAdj').addEventListener('submit', e => {
+  e.preventDefault();
+  const key = $('adjDate').value, mode = $('adjMode').value, min = Math.round(Number($('adjMin').value));
+  if (!key || !min) { $('adjMsg').textContent = 'Pick a day and a number of minutes.'; return; }
+  if (key > keyOf(new Date())) { $('adjMsg').textContent = 'That day has not happened yet.'; return; }
+  act(d => addTo(d, key, mode, min * 60, { m: mode, manual: true, secs: min * 60, e: Date.now() }))
+    .then(() => { $('adjMsg').textContent = (min > 0 ? 'Added ' : 'Took away ') + Math.abs(min) + ' min of ' + mode + ' on ' + parseKey(key).toLocaleDateString() + '.'; });
+});
+$('bUndo').addEventListener('click', () => {
+  let msg = 'Nothing to undo.';
+  act(d => {
+    const k = Object.keys(d.days).filter(k => d.days[k].sessions && d.days[k].sessions.length).sort((a, b) => {
+      const la = d.days[a].sessions.at(-1).e, lb = d.days[b].sessions.at(-1).e; return lb - la;
+    })[0];
+    if (!k) return false;
+    const last = d.days[k].sessions.pop();
+    d.days[k][last.m] = Math.max(0, (d.days[k][last.m] || 0) - last.secs);
+    msg = 'Removed ' + hm(Math.abs(last.secs)) + ' of ' + last.m + ' from ' + parseKey(k).toLocaleDateString() + '.';
+  }).then(() => { $('adjMsg').textContent = msg; });
+});
+$('fSet').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = { study: Math.max(1, Math.round(Number($('setStudy').value)) || 100), chess: Math.max(0, Math.round(Number($('setChess').value)) || 0) };
+  document.activeElement.blur();
+  act(d => { d.plan = v; }).then(() => { $('setMsg').textContent = 'Plan saved: ' + hm(v.study * 60) + ' study, then ' + hm(v.chess * 60) + ' chess.'; });
+});
+
+/* ---------- share ---------- */
+const link = () => location.origin + location.pathname + '#' + code;
+$('bCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(link()); $('shareMsg').textContent = 'Link copied. Send it to him.'; }
+  catch (e) { $('shareMsg').textContent = link(); }
+});
+$('bLeave').addEventListener('click', () => {
+  try { localStorage.removeItem(LS); } catch (e) {}
+  history.replaceState(null, '', location.pathname); location.reload();
+});
+
+/* ---------- boot ---------- */
+let timerId = null;
+function open(c) {
+  code = c;
+  try { localStorage.setItem(LS, c); } catch (e) {}
+  if (location.hash.slice(1) !== c) history.replaceState(null, '', '#' + c);
+  $('setup').hidden = true; $('app').hidden = false;
+  $('codeShow').textContent = pretty(c);
+  setSync(); pull();
+  clearInterval(timerId);
+  timerId = setInterval(() => { render(); if (!document.hidden && !busy && Date.now() - lastOk > 5000) pull(); }, 1000);
+}
+function showSetup() {
+  $('setup').hidden = false; $('app').hidden = true;
+  if (!online) $('setupText').textContent = 'Test mode: no server is set up yet (see README), so data stays in this browser.';
+}
+$('bNew').addEventListener('click', () => open(newCode()));
+$('fJoin').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = clean($('joinCode').value);
+  if (c.length < 16) { $('joinMsg').textContent = 'That code looks too short.'; return; }
+  open(c);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden && code) pull(); });
+
+let start = clean(location.hash.slice(1));
+if (start.length < 16) { try { start = localStorage.getItem(LS) || ''; } catch (e) {} }
+start.length >= 16 ? open(start) : showSetup();
+}
+</script>
+</body>
+</html>
