@@ -497,7 +497,7 @@ function renderCal() {
     else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
     if (k === todayK) cls += ' today';
     if (k === selKey) cls += ' sel';
-    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + (S.days[k] && S.days[k].note ? '<i title="Has a note"></i>' : '') + '</span><span class="h">' + (x.study ? hm(x.study) : '') + '</span></button>');
+    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + (S.days[k] && S.days[k].note ? '<i title="Has a note"></i>' : '') + '</span><span class="h">' + (x.study >= 60 ? hm(x.study) : '') + '</span></button>');
   }
   const html = cells.join('');
   if (html !== lastCal) { $('cal').innerHTML = html; lastCal = html; }
