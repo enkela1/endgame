@@ -99,7 +99,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .tools .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px}
 form{display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-input,select{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.notes{margin-top:22px;display:grid;gap:6px}
+.notes label{font-weight:600;color:var(--ink);font-size:16px}
+textarea{resize:vertical;line-height:1.45}
+.daynote{white-space:pre-wrap;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.day .n i{display:inline-block;width:10px;height:2px;background:currentColor;margin-left:4px;vertical-align:middle;opacity:.7}
+input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .msg{font-size:14px;color:var(--mute);min-height:1.4em}
 .codebox{font:800 20px Archivo,sans-serif;letter-spacing:.04em;word-break:break-all;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
@@ -170,6 +175,11 @@ input,select{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;borde
       <div class="ctrl"><button class="btn" id="bStop" hidden>Stop timer</button></div>
     </div>
     <p id="note"></p>
+    <div class="notes">
+      <label for="noteText">What I'm studying today</label>
+      <textarea id="noteText" rows="3" maxlength="2000" placeholder="e.g. Maths chapter 4 exercises, 20 English words"></textarea>
+      <p class="msg" id="noteMsg"></p>
+    </div>
   </div>
 </header>
 
@@ -447,7 +457,30 @@ function render() {
 
   renderCal();
   if (!$('fSet').contains(document.activeElement)) { $('setStudy').value = S.plan.study; $('setChess').value = S.plan.chess; }
+  if (document.activeElement !== $('noteText') && !noteTimer) {
+    const n = (S.days[k] && S.days[k].note) || '';
+    if ($('noteText').value !== n) $('noteText').value = n;
+  }
 }
+
+/* ---------- daily notes ---------- */
+let noteTimer = null;
+function saveNote() {
+  clearTimeout(noteTimer); noteTimer = null;
+  if (!ready) return;
+  if (busy) { noteTimer = setTimeout(saveNote, 400); return; }
+  const key = keyOf(new Date()), text = $('noteText').value.trim();
+  act(d => {
+    const x = d.days[key] || (d.days[key] = { study: 0, chess: 0, sessions: [] });
+    if ((x.note || '') === text) return false;
+    if (text) x.note = text; else delete x.note;
+  }).then(() => { $('noteMsg').textContent = text ? 'Saved' : ''; });
+}
+$('noteText').addEventListener('input', () => {
+  $('noteMsg').textContent = 'Saving…';
+  clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 1000);
+});
+$('noteText').addEventListener('blur', () => { if (noteTimer) saveNote(); });
 
 let lastCal = '';
 function renderCal() {
@@ -464,7 +497,7 @@ function renderCal() {
     else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
     if (k === todayK) cls += ' today';
     if (k === selKey) cls += ' sel';
-    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + '</span><span class="h">' + (x.study ? hm(x.study) : '') + '</span></button>');
+    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + (S.days[k] && S.days[k].note ? '<i title="Has a note"></i>' : '') + '</span><span class="h">' + (x.study ? hm(x.study) : '') + '</span></button>');
   }
   const html = cells.join('');
   if (html !== lastCal) { $('cal').innerHTML = html; lastCal = html; }
@@ -478,6 +511,11 @@ function renderDetail() {
   const p = document.createElement('p');
   p.textContent = 'Study ' + hm(x.study) + (x.study > G ? ' (' + hm(x.study - G) + ' extra)' : '') + ' · Chess ' + hm(x.chess) + (x.chess > C ? ' (' + hm(x.chess - C) + ' over)' : '') + ' · ' + (isKept(x) ? 'Goal met' : x.study >= G ? 'Chess went over' : 'Study goal not met');
   el.append(h, p);
+  if (d.note) {
+    const n = document.createElement('p');
+    n.className = 'daynote'; n.textContent = d.note;
+    el.append(n);
+  }
   if (d.sessions && d.sessions.length) {
     const ul = document.createElement('ul');
     d.sessions.forEach(s => {
