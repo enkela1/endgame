@@ -1,7 +1,6 @@
-// Fill these in from Supabase: Project Settings -> API (or "Connect").
-// The "anon" / "publishable" key is meant to be public, so it is fine for it to be here.
+// Supabase project for Endgame. The publishable key is meant to be public.
 // Leave both empty to run in test mode (data stays in one browser only).
 window.ENDGAME = {
-  url: '',  // e.g. 'https://abcdefgh.supabase.co'
-  key: ''   // the anon / publishable key
+  url: 'https://mculqhumgyqhkwqzxsfj.supabase.co',
+  key: 'sb_publishable_-AkjJI7WFsWuO0ZGRTe8Nw_R9BnYYEV'
 };
