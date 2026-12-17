@@ -257,11 +257,19 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
 {
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const keyOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+// All days and clock times follow one time zone (his), whatever device is looking.
+const TZ = (window.ENDGAME && window.ENDGAME.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fmtKey = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+const keyOf = d => { const p = {}; fmtKey.formatToParts(d).forEach(x => { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; };
+const ymd = (y, m, d) => { const x = new Date(y, m, d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+const addDays = (k, n) => { const x = parseKey(k); return ymd(x.getFullYear(), x.getMonth(), x.getDate() + n); };
+const todayKey = () => keyOf(new Date());
+const tzName = TZ.split('/').pop().replace(/_/g, ' ');
+const sameTZ = TZ === Intl.DateTimeFormat().resolvedOptions().timeZone;
 const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
 const hms = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
 const hm = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '') : m + 'm'; };
-const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: TZ });
 const DEF = { plan: { study: 100, chess: 40 }, timer: { mode: null }, days: {} };
 
 /* ---------- code + server ---------- */
@@ -334,8 +342,8 @@ async function act(fn) {
   busy = false; render();
 }
 function trim(d) {
-  const cut = new Date(); cut.setDate(cut.getDate() - 21);
-  for (const k in d.days) if (parseKey(k) < cut && d.days[k].sessions) delete d.days[k].sessions;
+  const cut = addDays(todayKey(), -21);
+  for (const k in d.days) if (k < cut && d.days[k].sessions) delete d.days[k].sessions;
 }
 function setSync(e) {
   const el = $('sync');
@@ -353,9 +361,9 @@ function dayTotals(k) {
 }
 const isKept = x => x.study >= sg() && x.chess <= cc();
 function streaks() {
-  const today = keyOf(new Date());
-  let cur = 0; const d = new Date(); d.setDate(d.getDate() - 1);
-  while (isKept(dayTotals(keyOf(d)))) { cur++; d.setDate(d.getDate() - 1); }
+  const today = todayKey();
+  let cur = 0, d = addDays(today, -1);
+  while (isKept(dayTotals(d))) { cur++; d = addDays(d, -1); }
   if (isKept(dayTotals(today))) cur++;
   const ks = Object.keys(S.days).concat(today).sort();
   let best = 0, run = 0, prev = null;
@@ -406,14 +414,14 @@ function beep(times, freq) {
 }
 
 /* ---------- render ---------- */
-let calMonth = new Date(); calMonth.setDate(1);
-let selKey = keyOf(new Date());
+let calMonth = parseKey(todayKey()); calMonth.setDate(1);
+let selKey = todayKey();
 
 function render() {
   if (!ready) return;
   const now = new Date(), k = keyOf(now), t = dayTotals(k), G = sg(), C = cc(), T = S.timer;
   const open = t.study >= G, over = t.chess - C;
-  $('today').textContent = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' + hm(G) + ' study, then ' + hm(C) + ' chess';
+  $('today').textContent = parseKey(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (sameTZ ? '' : ' (' + tzName + ' time, now ' + clock(Date.now()) + ')') + ' · ' + hm(G) + ' study, then ' + hm(C) + ' chess';
 
   $('tStudy').textContent = hms(t.study);
   $('aStudy').setAttribute('stroke-dasharray', Math.min(100, t.study / G * 100) + ' 100');
@@ -448,8 +456,7 @@ function render() {
   $('streak').textContent = st.cur; $('best').textContent = st.best;
   let ws = 0, wc = 0, wo = 0;
   for (let i = 0; i < 7; i++) {
-    const d = new Date(now); d.setDate(d.getDate() - i);
-    const x = dayTotals(keyOf(d));
+    const x = dayTotals(addDays(k, -i));
     ws += x.study; wc += x.chess; wo += Math.max(0, x.chess - C);
   }
   $('wStudy').textContent = hm(ws); $('wChess').textContent = hm(wc); $('wOver').textContent = hm(wo);
@@ -469,7 +476,7 @@ function saveNote() {
   clearTimeout(noteTimer); noteTimer = null;
   if (!ready) return;
   if (busy) { noteTimer = setTimeout(saveNote, 400); return; }
-  const key = keyOf(new Date()), text = $('noteText').value.trim();
+  const key = todayKey(), text = $('noteText').value.trim();
   act(d => {
     const x = d.days[key] || (d.days[key] = { study: 0, chess: 0, sessions: [] });
     if ((x.note || '') === text) return false;
@@ -484,14 +491,14 @@ $('noteText').addEventListener('blur', () => { if (noteTimer) saveNote(); });
 
 let lastCal = '';
 function renderCal() {
-  const y = calMonth.getFullYear(), m = calMonth.getMonth(), todayK = keyOf(new Date());
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), todayK = todayKey();
   $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
   const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
   const firstK = Object.keys(S.days).sort()[0];
   const cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => '<div class="dow">' + d + '</div>');
   for (let i = 0; i < first; i++) cells.push('<div class="blank"></div>');
   for (let d = 1; d <= n; d++) {
-    const k = keyOf(new Date(y, m, d)), x = dayTotals(k), future = k > todayK;
+    const k = ymd(y, m, d), x = dayTotals(k), future = k > todayK;
     let cls = 'day';
     if (!future && (x.study || x.chess)) cls += isKept(x) ? ' kept' : (k === todayK && x.chess <= cc()) ? ' part' : ' part miss';
     else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
@@ -534,12 +541,12 @@ $('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMon
 $('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCal(); });
 
 /* ---------- forms ---------- */
-$('adjDate').value = keyOf(new Date());
+$('adjDate').value = todayKey();
 $('fAdj').addEventListener('submit', e => {
   e.preventDefault();
   const key = $('adjDate').value, mode = $('adjMode').value, min = Math.round(Number($('adjMin').value));
   if (!key || !min) { $('adjMsg').textContent = 'Pick a day and a number of minutes.'; return; }
-  if (key > keyOf(new Date())) { $('adjMsg').textContent = 'That day has not happened yet.'; return; }
+  if (key > todayKey()) { $('adjMsg').textContent = 'That day has not happened yet.'; return; }
   act(d => addTo(d, key, mode, min * 60, { m: mode, manual: true, secs: min * 60, e: Date.now() }))
     .then(() => { $('adjMsg').textContent = (min > 0 ? 'Added ' : 'Took away ') + Math.abs(min) + ' min of ' + mode + ' on ' + parseKey(key).toLocaleDateString() + '.'; });
 });
