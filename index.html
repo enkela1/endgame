@@ -379,7 +379,7 @@ const newPerson = (name, kind, tz) => ({ name, kind, tz, plan: kind === 'chess' 
 function upgrade(data) {
   data = data || {};
   if (!data.people) {
-    const p1 = newPerson('Brother', 'chess', CFG.tz || HERE);
+    const p1 = newPerson('Daors', 'chess', CFG.tz || HERE);
     if (data.plan) p1.plan = data.plan;
     if (data.timer) p1.timer = data.timer;
     if (data.days) p1.days = data.days;
@@ -401,6 +401,7 @@ function upgrade(data) {
   }
   for (const id in data.people) {
     const P = data.people[id];
+    if (id === 'p1' && P.name === 'Brother') P.name = 'Daors';
     P.plan = P.plan || {}; P.days = P.days || {}; P.timer = P.timer || { mode: null }; P.acts = P.acts || [];
   }
   return data;
