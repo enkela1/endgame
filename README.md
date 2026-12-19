@@ -44,6 +44,15 @@ Note: on the free plan, Supabase pauses a project after a week with no use. If h
    If the home-screen app ever asks for a code, he types the code shown under "Share this clock".
 4. Open the same link on your phone to follow along.
 
+## Two people on one clock
+
+- The first person on a clock is the chess player: study first, then limited chess.
+- Anyone else adds themselves from **their own phone** with **Add me** in the family strip. They get a study timer with a daily goal, plus their own activities (e.g. Gym, Reading), editable under **My plan**.
+- The family strip at the top shows each person live ("Study now · 35m"), today's progress, streak and note. Tap a person to open their full page and calendar.
+- **This week's study** is a scoreboard from Monday to Sunday.
+- Each person has their own time zone (under their plan). Their days, streak and calendar follow it. The strip shows "…there" with their local time.
+- Each phone remembers who it belongs to. Change it under **On this phone I am**.
+
 ## Good to know
 
 - The page needs to be open for the beeps. It can't send notifications or block chess apps when closed. For hard limits, use iPhone **Settings → Screen Time → App Limits** alongside it.

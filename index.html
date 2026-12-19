@@ -19,21 +19,34 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header.band{padding-top:max(clamp(24px,4vw,56px),env(safe-area-inset-top,0px))}
+header.band{padding-top:max(clamp(24px,4vw,48px),env(safe-area-inset-top,0px))}
 .wrap{max-width:1000px;margin:0 auto}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;font-weight:800;margin:0}
 h2{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 16px}
 p{margin:0}
-.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
-.sub{color:var(--mute);margin-top:6px}
-.streak{text-align:right}
-.streak b{display:block;font-size:clamp(40px,7vw,64px);line-height:1;font-weight:800}
-.streak span{color:var(--mute)}
-@media(max-width:600px){.streak{text-align:left}}
-#sync{font-size:13px;color:var(--mute);margin-top:4px}
+.top{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+#sync{font-size:13px;color:var(--mute)}
 #sync.off{color:var(--red)}
+.sub{color:var(--mute);margin-top:4px}
 
-/* clock */
+/* family strip */
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:18px}
+.card{display:grid;gap:6px;text-align:left;font:inherit;color:inherit;background:var(--panel);border:3px solid #0000;border-radius:16px;padding:14px 16px;cursor:pointer}
+.card.view{border-color:var(--ink)}
+.card .nm{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:19px}
+.card .nm small{font-weight:600;font-size:13px;color:var(--mute)}
+.card .st{font-size:14px;color:var(--mute)}
+.card .st.live{color:var(--blue);font-weight:600}
+.card .st.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px;vertical-align:1px}
+.card .nt{font-size:14px;white-space:pre-wrap;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.prog{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--blue);border-radius:5px}
+.card .fig{font-size:14px;font-variant-numeric:tabular-nums}
+.card.add{cursor:default;border:2px dashed var(--line);background:transparent}
+.row2{display:flex;gap:8px}
+.row2 input{flex:1}
+
+/* clock (shared look) */
 .clock{margin:28px auto 0;max-width:760px}
 .plungers{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:0 10%}
 .plungers button{height:56px;border-radius:12px 12px 0 0;border:0;font:800 17px Archivo,sans-serif;color:#fff;cursor:pointer;transform:translateY(10px);transition:transform .15s}
@@ -44,13 +57,13 @@ p{margin:0}
 .case{background:linear-gradient(#2a2a2a,#141414);border-radius:28px;padding:clamp(14px,3vw,28px);box-shadow:0 18px 0 -8px light-dark(#d9d9d9,#000)}
 .faces{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,3vw,28px)}
 .face{background:var(--face);color:#111;border-radius:18px;padding:clamp(10px,2.4vw,22px);text-align:center;position:relative;border:4px solid #0000}
-#fStudy.on{border-color:var(--blue)}
+.face.on{border-color:var(--blue)}
 #fChess.on{border-color:#111}
 #fChess.over{background:#ffe5e2;border-color:var(--red)}
 .face svg{width:100%;max-width:220px;display:block;margin:0 auto}
 .track{fill:none;stroke:#e5e5e0;stroke-width:9}
-.arc{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%}
-#aStudy{stroke:var(--blue)}#aChess{stroke:#111}.over #aChess{stroke:var(--red)}
+.arc{fill:none;stroke-width:9;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;stroke:var(--blue)}
+#aChess{stroke:#111}.over #aChess{stroke:var(--red)}
 .num{font:800 22px Archivo,sans-serif;font-variant-numeric:tabular-nums}
 .lab{font:600 9px Archivo,sans-serif;fill:#666}
 .face h3{margin:6px 0 0;font-size:17px}
@@ -62,15 +75,37 @@ p{margin:0}
 button.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font:600 16px Archivo,sans-serif;cursor:pointer}
 .case button.btn{color:#fff}
 button.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-#note{text-align:center;color:var(--mute);margin-top:14px;min-height:1.5em}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.note{text-align:center;color:var(--mute);margin-top:14px;min-height:1.5em}
 
-/* stats */
+/* free timer (study + own activities) */
+.solo{max-width:420px;margin:0 auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.acts button{min-height:48px;padding:0 20px;border-radius:24px;border:2px solid #fff;background:transparent;color:#fff;font:700 16px Archivo,sans-serif;cursor:pointer}
+.acts button.study{background:var(--blue);border-color:var(--blue)}
+.acts button[aria-pressed=true]{background:#fff;color:#111;border-color:#fff}
+.acts button.study[aria-pressed=true]{box-shadow:0 0 0 4px #fff inset}
+
+/* notes */
+.notes{margin:22px auto 0;max-width:760px;display:grid;gap:6px}
+.notes label{font-weight:600;color:var(--ink);font-size:16px}
+textarea{resize:vertical;line-height:1.45}
+
+/* stats + scoreboard */
 .grey{background:var(--panel)}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px}
 .figs b{display:block;font-size:clamp(28px,4vw,40px);line-height:1.1;font-weight:800;font-variant-numeric:tabular-nums}
 .figs span{color:var(--mute);font-size:14px}
 .figs .bad b{color:var(--red)}
+.score{display:grid;gap:14px;margin-top:28px}
+.score h2{margin:0}
+.srow{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:12px;align-items:center}
+.srow b{font-weight:800}
+.srow .bar{height:22px;border-radius:6px;background:var(--line);overflow:hidden}
+.srow .bar i{display:block;height:100%;background:var(--ink);border-radius:6px}
+.srow.lead .bar i{background:var(--blue)}
+.srow span{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lead-msg{color:var(--mute);font-size:14px}
 
 /* calendar */
 .calhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
@@ -81,6 +116,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .day{min-height:64px;border-radius:10px;background:var(--panel);border:2px solid #0000;padding:6px;text-align:left;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
 .day:disabled{cursor:default;opacity:.45}
 .day .n{font-size:13px;font-weight:600}
+.day .n i{display:inline-block;width:10px;height:2px;background:currentColor;margin-left:4px;vertical-align:middle;opacity:.7}
 .day .h{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .day.kept{background:var(--blue);color:#fff}
 .day.part{background:var(--soft)}
@@ -93,25 +129,20 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #detail{margin-top:18px;padding:16px;border-radius:12px;background:var(--panel)}
 #detail h3{margin:0 0 8px;font-size:18px}
 #detail ul{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
-@media(max-width:480px){.day{min-height:52px;padding:4px}.day .h{font-size:11px}.cal{gap:4px}}
+.daynote{white-space:pre-wrap;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+@media(max-width:480px){.day{min-height:52px;padding:4px}.day .h{font-size:11px}.cal{gap:4px}.srow{grid-template-columns:5.5em minmax(0,1fr) 4.5em}}
 
 /* tools */
 .tools .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px}
 form{display:grid;gap:12px}
 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-.notes{margin-top:22px;display:grid;gap:6px}
-.notes label{font-weight:600;color:var(--ink);font-size:16px}
-textarea{resize:vertical;line-height:1.45}
-.daynote{white-space:pre-wrap;margin-top:8px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
-.day .n i{display:inline-block;width:10px;height:2px;background:currentColor;margin-left:4px;vertical-align:middle;opacity:.7}
 input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .msg{font-size:14px;color:var(--mute);min-height:1.4em}
 .codebox{font:800 20px Archivo,sans-serif;letter-spacing:.04em;word-break:break-all;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
 
-/* setup */
 #setup{min-height:100vh;display:grid;place-items:center}
-#setup .card{max-width:440px;display:grid;gap:18px}
+#setup .card{max-width:440px;display:grid;gap:18px;cursor:default;background:transparent}
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -122,7 +153,7 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
 <section class="band" id="setup" hidden>
   <div class="card">
     <h1>Endgame</h1>
-    <p id="setupText">Study first, then chess. Make a new clock, or join one with its code.</p>
+    <p id="setupText">Study first, then the fun. Make a new clock, or join one with its code.</p>
     <button class="btn solid" id="bNew">Make a new clock</button>
     <form id="fJoin">
       <label>Already have a code?<input id="joinCode" autocomplete="off" autocapitalize="characters" placeholder="e.g. KQ7M-2XRP-..."></label>
@@ -134,16 +165,17 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
 
 <main id="app" hidden>
 <header class="band">
-  <div class="wrap top">
-    <div>
-      <h1>Endgame</h1>
-      <p class="sub" id="today">Today</p>
-      <p id="sync">Connecting…</p>
-    </div>
-    <div class="streak"><b id="streak">0</b><span>days in a row</span></div>
+  <div class="wrap">
+    <div class="top"><h1>Endgame</h1><p id="sync">Connecting…</p></div>
+    <div class="fam" id="fam"></div>
   </div>
 
-  <div class="clock">
+  <div class="wrap">
+    <p class="sub" id="today" style="margin-top:22px"></p>
+  </div>
+
+  <!-- his chess clock -->
+  <div class="clock" id="viewChess" hidden>
     <div class="plungers">
       <button id="bStudy" aria-pressed="false">Study</button>
       <button id="bChess" aria-pressed="false">Chess</button>
@@ -174,21 +206,49 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
       </div>
       <div class="ctrl"><button class="btn" id="bStop" hidden>Stop timer</button></div>
     </div>
-    <p id="note"></p>
-    <div class="notes">
-      <label for="noteText">What I'm studying today</label>
-      <textarea id="noteText" rows="3" maxlength="2000" placeholder="e.g. Maths chapter 4 exercises, 20 English words"></textarea>
-      <p class="msg" id="noteMsg"></p>
+  </div>
+
+  <!-- study + own activities -->
+  <div class="clock" id="viewFree" hidden>
+    <div class="case">
+      <div class="solo">
+        <div class="face" id="fSolo">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="track" cx="60" cy="60" r="50"/>
+            <circle class="arc" id="aSolo" cx="60" cy="60" r="50" pathLength="100" stroke-dasharray="0 100" opacity="0"/>
+            <text class="num" id="tSolo" x="60" y="64" text-anchor="middle">0:00:00</text>
+            <text class="lab" id="lSolo" x="60" y="82" text-anchor="middle">studied today</text>
+          </svg>
+          <h3 id="hSolo">Study</h3>
+          <p id="pSolo"></p>
+        </div>
+      </div>
+      <div class="acts" id="acts"></div>
+      <div class="ctrl"><button class="btn" id="bStop2" hidden>Stop timer</button></div>
     </div>
+  </div>
+
+  <p class="note" id="note"></p>
+  <div class="notes">
+    <label for="noteText" id="noteLabel">What I'm studying today</label>
+    <textarea id="noteText" rows="3" maxlength="2000" placeholder="e.g. Maths chapter 4 exercises, 20 English words"></textarea>
+    <p class="msg" id="noteMsg"></p>
   </div>
 </header>
 
 <section class="band grey">
-  <div class="wrap figs">
-    <div><b id="wStudy">0m</b><span>studied in the last 7 days</span></div>
-    <div><b id="wChess">0m</b><span>chess in the last 7 days</span></div>
-    <div id="wOverBox"><b id="wOver">0m</b><span>chess over the limit, last 7 days</span></div>
-    <div><b id="best">0</b><span>best streak</span></div>
+  <div class="wrap">
+    <div class="figs">
+      <div><b id="streak">0</b><span>days in a row</span></div>
+      <div><b id="wStudy">0m</b><span>studied in the last 7 days</span></div>
+      <div id="wOtherBox"><b id="wOther">0m</b><span id="wOtherLab">chess in the last 7 days</span></div>
+      <div><b id="best">0</b><span>best streak</span></div>
+    </div>
+    <div class="score" id="scoreBox">
+      <h2>This week's study</h2>
+      <div id="score"></div>
+      <p class="lead-msg" id="leadMsg"></p>
+    </div>
   </div>
 </section>
 
@@ -203,7 +263,7 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
     </div>
     <div class="cal" id="cal"></div>
     <div class="key">
-      <span><i style="background:var(--blue)"></i>Goal met, chess on time</span>
+      <span><i style="background:var(--blue)"></i>Goal met</span>
       <span><i style="background:var(--soft)"></i>Some study</span>
       <span><i style="background:var(--red);border-radius:50%"></i>Missed</span>
     </div>
@@ -218,7 +278,7 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
       <form id="fAdj">
         <div class="two">
           <label>Day<input type="date" id="adjDate" required></label>
-          <label>For<select id="adjMode"><option value="study">Study</option><option value="chess">Chess</option></select></label>
+          <label>For<select id="adjMode"></select></label>
         </div>
         <label>Minutes (a minus takes time away)<input type="number" id="adjMin" step="1" value="30" required></label>
         <div class="ctrl" style="justify-content:start;margin:0">
@@ -229,19 +289,23 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
       </form>
     </div>
     <div>
-      <h2>Daily plan</h2>
+      <h2 id="planTitle">Daily plan</h2>
       <form id="fSet">
+        <label>Name<input id="setName" maxlength="24" required></label>
         <div class="two">
-          <label>Study goal (minutes)<input type="number" id="setStudy" min="1" max="720" value="100" required></label>
-          <label>Chess limit (minutes)<input type="number" id="setChess" min="0" max="720" value="40" required></label>
+          <label>Study goal (minutes)<input type="number" id="setStudy" min="1" max="900" required></label>
+          <label id="setChessL">Chess limit (minutes)<input type="number" id="setChess" min="0" max="720"></label>
         </div>
-        <div class="ctrl" style="justify-content:start;margin:0"><button class="btn solid" type="submit">Save plan</button></div>
-        <p class="msg" id="setMsg">A day counts when the study goal is met and chess stays within the limit. Extra study always counts.</p>
+        <label id="setActsL">Other activities (comma separated)<input id="setActs" maxlength="200" placeholder="Gym, Reading, Language"></label>
+        <label>Time zone<select id="setTz"></select></label>
+        <div class="ctrl" style="justify-content:start;margin:0"><button class="btn solid" type="submit">Save</button></div>
+        <p class="msg" id="setMsg"></p>
       </form>
     </div>
     <div>
-      <h2>Share this clock</h2>
-      <p class="msg" style="margin-bottom:8px">Anyone with this code sees and uses the same clock. Keep it in the family.</p>
+      <h2>This phone and sharing</h2>
+      <label>On this phone I am<select id="meSel"></select></label>
+      <p class="msg" style="margin:12px 0 8px">Anyone with this code sees and uses the same clock. Keep it in the family.</p>
       <div class="codebox" id="codeShow"></div>
       <div class="ctrl" style="justify-content:start">
         <button class="btn" id="bCopy">Copy link</button>
@@ -257,34 +321,35 @@ input,select,textarea{font:16px Archivo,sans-serif;min-height:44px;padding:8px 1
 {
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-// All days and clock times follow one time zone (his), whatever device is looking.
-const TZ = (window.ENDGAME && window.ENDGAME.tz) || Intl.DateTimeFormat().resolvedOptions().timeZone;
-const fmtKey = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
-const keyOf = d => { const p = {}; fmtKey.formatToParts(d).forEach(x => { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; };
-const ymd = (y, m, d) => { const x = new Date(y, m, d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
-const addDays = (k, n) => { const x = parseKey(k); return ymd(x.getFullYear(), x.getMonth(), x.getDate() + n); };
-const todayKey = () => keyOf(new Date());
-const tzName = TZ.split('/').pop().replace(/_/g, ' ');
-const sameTZ = TZ === Intl.DateTimeFormat().resolvedOptions().timeZone;
-const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hms = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 3600) + ':' + pad(Math.floor(s / 60) % 60) + ':' + pad(s % 60); };
 const hm = s => { const m = Math.round(s / 60); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? ' ' + m % 60 + 'm' : '') : m + 'm'; };
-const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: TZ });
-const DEF = { plan: { study: 100, chess: 40 }, timer: { mode: null }, days: {} };
+
+/* ---------- time zones: every person's days follow their own zone ---------- */
+const CFG = window.ENDGAME || {};
+const HERE = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const fmts = {};
+const fmtFor = tz => fmts[tz] || (fmts[tz] = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }));
+const keyIn = (tz, d) => { const p = {}; fmtFor(tz).formatToParts(d).forEach(x => { p[x.type] = x.value; }); return p.year + '-' + p.month + '-' + p.day; };
+const parseKey = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+const ymd = (y, m, d) => { const x = new Date(y, m, d); return x.getFullYear() + '-' + pad(x.getMonth() + 1) + '-' + pad(x.getDate()); };
+const addDays = (k, n) => { const x = parseKey(k); return ymd(x.getFullYear(), x.getMonth(), x.getDate() + n); };
+const tzName = tz => tz.split('/').pop().replace(/_/g, ' ');
+const tzOf = P => P.tz || CFG.tz || HERE;
+const todayOf = P => keyIn(tzOf(P), new Date());
+const clockIn = (tz, t) => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: tz });
+const longDay = k => parseKey(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
 /* ---------- code + server ---------- */
-const CFG = window.ENDGAME || {};
 const online = !!(CFG.url && CFG.key);
-const LS = 'endgame-code';
+const LS = 'endgame-code', LSME = 'endgame-me';
 let code = null;
-
-function clean(c) { return (c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function pretty(c) { return c.match(/.{1,4}/g).join('-'); }
+const clean = c => (c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const pretty = c => c.match(/.{1,4}/g).join('-');
 function newCode() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = crypto.getRandomValues(new Uint8Array(20));
   return Array.from(b, x => abc[x % abc.length]).join('');
 }
-
 async function rpc(fn, body) {
   const r = await fetch(CFG.url.replace(/\/$/, '') + '/rest/v1/rpc/' + fn, {
     method: 'POST',
@@ -294,7 +359,6 @@ async function rpc(fn, body) {
   if (!r.ok) throw new Error('Server said ' + r.status);
   return r.json();
 }
-// Without a server (testing), keep data in this browser only.
 const server = online ? {
   get: c => rpc('get_clock', { p_code: c }),
   save: (c, data, version) => rpc('save_clock', { p_code: c, p_data: data, p_version: version })
@@ -308,42 +372,81 @@ const server = online ? {
   }
 };
 
-let S = structuredClone(DEF), ver = 0, ready = false, busy = false, alerted = {};
-let lastOk = 0;
+/* ---------- state ----------
+   data = { people: { p1: {name, kind:'chess'|'free', tz, plan:{study,chess}, acts:[...], timer:{mode,startedAt}, days:{ 'YYYY-MM-DD': {study, chess, a:{Gym:secs}, sessions, note} } }, p2: ... } }
+   Older single-person clocks (plan/timer/days at the top) become person p1. */
+const newPerson = (name, kind, tz) => ({ name, kind, tz, plan: kind === 'chess' ? { study: 100, chess: 40 } : { study: 120 }, acts: kind === 'chess' ? [] : ['Gym', 'Reading'], timer: { mode: null }, days: {} });
+function upgrade(data) {
+  data = data || {};
+  if (!data.people) {
+    const p1 = newPerson('Brother', 'chess', CFG.tz || HERE);
+    if (data.plan) p1.plan = data.plan;
+    if (data.timer) p1.timer = data.timer;
+    if (data.days) p1.days = data.days;
+    data = { people: { p1 } };
+  } else if (data.days || (data.timer && data.timer.mode)) {
+    // An old copy of the app (still open somewhere) saved time in the old format: fold it into p1.
+    const P = data.people.p1;
+    if (P) {
+      P.days = P.days || {};
+      for (const k in data.days || {}) {
+        const o = data.days[k], x = P.days[k] || (P.days[k] = { study: 0, chess: 0, sessions: [] });
+        x.study = (x.study || 0) + (o.study || 0); x.chess = (x.chess || 0) + (o.chess || 0);
+        x.sessions = [...(x.sessions || []), ...(o.sessions || [])].slice(-30);
+        if (o.note && !x.note) x.note = o.note;
+      }
+      if (data.timer && data.timer.mode && !(P.timer && P.timer.mode)) P.timer = data.timer;
+    }
+    delete data.days; delete data.timer; delete data.plan;
+  }
+  for (const id in data.people) {
+    const P = data.people[id];
+    P.plan = P.plan || {}; P.days = P.days || {}; P.timer = P.timer || { mode: null }; P.acts = P.acts || [];
+  }
+  return data;
+}
+let S = upgrade(null), ver = 0, ready = false, busy = false, alerted = {}, lastOk = 0;
+let me = null, view = null;
 
-function adopt(row) {
-  if (!row) { S = structuredClone(DEF); ver = 0; return; }
-  S = Object.assign(structuredClone(DEF), row.data || {});
-  ver = row.version || 0;
+const ids = () => Object.keys(S.people).sort();
+const person = id => S.people[id];
+
+function adopt(row) { S = upgrade(row && row.data); ver = row ? row.version || 0 : 0; pickIds(); }
+function pickIds() {
+  try { me = localStorage.getItem(LSME); } catch (e) {}
+  if (!me || !S.people[me]) me = ids()[0];
+  if (!view || !S.people[view]) view = me;
 }
 async function pull() {
   try {
     const row = await server.get(code);
-    if (!row || (row.version || 0) !== ver || !ready) { adopt(row); }
+    if (!ready || !row || (row.version || 0) !== ver) adopt(row);
     ready = true; lastOk = Date.now(); setSync(); render();
   } catch (e) { setSync(e); }
 }
-// Change the shared state safely: if another device saved first, reload and redo.
 async function act(fn) {
-  if (!ready || busy) return;
+  if (!ready || busy) return false;
   busy = true;
+  let done = false;
   try {
     for (let i = 0; i < 5; i++) {
       const d = structuredClone(S);
-      const out = fn(d);
-      if (out === false) break;
+      if (fn(d) === false) break;
       trim(d);
       const res = await server.save(code, d, ver);
-      if (res && res.ok) { S = d; ver = res.version; lastOk = Date.now(); break; }
+      if (res && res.ok) { S = d; ver = res.version; lastOk = Date.now(); done = true; break; }
       adopt(await server.get(code));
     }
     setSync();
   } catch (e) { setSync(e); }
   busy = false; render();
+  return done;
 }
 function trim(d) {
-  const cut = addDays(todayKey(), -21);
-  for (const k in d.days) if (k < cut && d.days[k].sessions) delete d.days[k].sessions;
+  for (const id in d.people) {
+    const P = d.people[id], cut = addDays(todayOf(P), -21);
+    for (const k in P.days) if (k < cut && P.days[k].sessions) delete P.days[k].sessions;
+  }
 }
 function setSync(e) {
   const el = $('sync');
@@ -353,54 +456,72 @@ function setSync(e) {
 }
 
 /* ---------- time maths ---------- */
-const sg = () => S.plan.study * 60, cc = () => S.plan.chess * 60;
-function dayTotals(k) {
-  const d = S.days[k] || {}, t = S.timer;
-  const run = t.mode && keyOf(new Date(t.startedAt)) === k ? (Date.now() - t.startedAt) / 1000 : 0;
-  return { study: (d.study || 0) + (t.mode === 'study' ? run : 0), chess: (d.chess || 0) + (t.mode === 'chess' ? run : 0) };
+const isAct = m => m && m.startsWith('a:');
+const label = m => m === 'study' ? 'Study' : m === 'chess' ? 'Chess' : m.slice(2);
+const goal = P => (P.plan.study || (P.kind === 'chess' ? 100 : 120)) * 60;
+const cap = P => (P.plan.chess ?? 40) * 60;
+function dayTotals(P, k) {
+  const d = P.days[k] || {}, t = P.timer;
+  const out = { study: d.study || 0, chess: d.chess || 0, a: Object.assign({}, d.a) };
+  if (t.mode && keyIn(tzOf(P), new Date(t.startedAt)) === k) {
+    const run = (Date.now() - t.startedAt) / 1000;
+    if (isAct(t.mode)) out.a[t.mode.slice(2)] = (out.a[t.mode.slice(2)] || 0) + run; else out[t.mode] += run;
+  }
+  return out;
 }
-const isKept = x => x.study >= sg() && x.chess <= cc();
-function streaks() {
-  const today = todayKey();
+const isKept = (P, x) => x.study >= goal(P) && (P.kind !== 'chess' || x.chess <= cap(P));
+const sumActs = x => Object.values(x.a || {}).reduce((s, v) => s + v, 0);
+function streaks(P) {
+  const today = todayOf(P);
   let cur = 0, d = addDays(today, -1);
-  while (isKept(dayTotals(d))) { cur++; d = addDays(d, -1); }
-  if (isKept(dayTotals(today))) cur++;
-  const ks = Object.keys(S.days).concat(today).sort();
+  while (isKept(P, dayTotals(P, d))) { cur++; d = addDays(d, -1); }
+  if (isKept(P, dayTotals(P, today))) cur++;
   let best = 0, run = 0, prev = null;
-  for (const k of new Set(ks)) {
-    if (!isKept(dayTotals(k))) { run = 0; prev = null; continue; }
-    run = prev && (parseKey(k) - parseKey(prev)) / 864e5 === 1 ? run + 1 : 1;
+  for (const k of [...new Set(Object.keys(P.days).concat(today))].sort()) {
+    if (!isKept(P, dayTotals(P, k))) { run = 0; prev = null; continue; }
+    run = prev && addDays(prev, 1) === k ? run + 1 : 1;
     prev = k; best = Math.max(best, run);
   }
   return { cur, best: Math.max(best, cur) };
 }
+function weekStudy(P) {   // Monday to today, in the person's own time zone
+  const today = todayOf(P), dow = (parseKey(today).getDay() + 6) % 7;
+  let s = 0; for (let i = 0; i <= dow; i++) s += dayTotals(P, addDays(today, -i)).study;
+  return s;
+}
 
 /* ---------- actions ---------- */
-function addTo(d, key, mode, secs, session) {
-  const x = d.days[key] || (d.days[key] = { study: 0, chess: 0, sessions: [] });
-  x[mode] = Math.max(0, (x[mode] || 0) + secs);
+function addTo(P, key, mode, secs, session) {
+  const x = P.days[key] || (P.days[key] = { study: 0, chess: 0, sessions: [] });
+  if (isAct(mode)) { x.a = x.a || {}; const n = mode.slice(2); x.a[n] = Math.max(0, (x.a[n] || 0) + secs); }
+  else x[mode] = Math.max(0, (x[mode] || 0) + secs);
   x.sessions = [...(x.sessions || []), session].slice(-30);
 }
-function stopIn(d) {
-  const t = d.timer;
+function stopIn(P) {
+  const t = P.timer;
   if (!t || !t.mode) return;
   const end = Date.now(), secs = Math.round((end - t.startedAt) / 1000);
-  if (secs > 0) addTo(d, keyOf(new Date(t.startedAt)), t.mode, secs, { m: t.mode, s: t.startedAt, e: end, secs });
-  d.timer = { mode: null };
+  if (secs > 0) addTo(P, keyIn(tzOf(P), new Date(t.startedAt)), t.mode, secs, { m: t.mode, s: t.startedAt, e: end, secs });
+  P.timer = { mode: null };
 }
 function press(mode) {
   unlockAudio();
+  const id = view;
   act(d => {
-    if (d.timer.mode === mode) { stopIn(d); return; }
-    stopIn(d);
-    d.timer = { mode, startedAt: Date.now() };
+    const P = d.people[id];
+    if (P.timer.mode === mode) { stopIn(P); return; }
+    stopIn(P);
+    P.timer = { mode, startedAt: Date.now() };
   }).then(() => { alerted = {}; });
 }
+const stopView = () => { const id = view; act(d => { const P = d.people[id]; if (!P.timer.mode) return false; stopIn(P); }); };
 $('bStudy').addEventListener('click', () => press('study'));
 $('bChess').addEventListener('click', () => press('chess'));
-$('bStop').addEventListener('click', () => act(d => { if (!d.timer.mode) return false; stopIn(d); }));
+$('bStop').addEventListener('click', stopView);
+$('bStop2').addEventListener('click', stopView);
+$('acts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) press(b.dataset.m); });
 
-/* ---------- sound ---------- */
+/* ---------- sound (only for your own timer, on your own phone) ---------- */
 let ac = null;
 function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {} }
 function beep(times, freq) {
@@ -412,63 +533,271 @@ function beep(times, freq) {
     o.start(t); o.stop(t + 0.3);
   }
 }
+function alarms() {
+  const P = person(me); if (!P || !P.timer.mode) return;
+  const t = dayTotals(P, todayOf(P)), G = goal(P);
+  if (P.timer.mode === 'study' && t.study >= G && !alerted.s) { alerted.s = 1; beep(2, 880); }
+  if (P.kind === 'chess' && P.timer.mode === 'chess') {
+    const left = cap(P) - t.chess;
+    if (left <= 300 && left > 0 && !alerted.w) { alerted.w = 1; beep(1, 660); }
+    if (left <= 0 && !alerted.c) { alerted.c = 1; beep(4, 520); }
+  }
+}
 
 /* ---------- render ---------- */
-let calMonth = parseKey(todayKey()); calMonth.setDate(1);
-let selKey = todayKey();
+let calMonth = null, selKey = null, calFor = null;
+
+function status(P) {
+  const t = P.timer;
+  if (t.mode) return { live: true, text: label(t.mode) + ' now · ' + hm((Date.now() - t.startedAt) / 1000) + ' (since ' + clockIn(HERE, t.startedAt) + ')' };
+  let last = 0;
+  for (const k in P.days) (P.days[k].sessions || []).forEach(s => { if (s.e > last && !s.manual) last = s.e; });
+  if (!last) return { live: false, text: 'Not timing' };
+  const ago = (Date.now() - last) / 1000;
+  return { live: false, text: 'Not timing · last active ' + (ago < 3600 ? hm(ago) : ago < 86400 ? Math.round(ago / 3600) + 'h' : Math.round(ago / 86400) + 'd') + ' ago' };
+}
+
+let lastFam = '', lastActs = '';
+function renderFam() {
+  const cards = ids().map(id => {
+    const P = person(id), k = todayOf(P), x = dayTotals(P, k), G = goal(P), st = status(P), s = streaks(P);
+    const note = (P.days[k] && P.days[k].note) || '';
+    const local = tzOf(P) === HERE ? '' : ' · ' + clockIn(tzOf(P), Date.now()) + ' there';
+    return '<button class="card' + (id === view ? ' view' : '') + '" data-id="' + id + '">' +
+      '<span class="nm">' + esc(P.name) + (id === me ? ' (you)' : '') + '<small>' + s.cur + ' day streak' + esc(local) + '</small></span>' +
+      '<span class="st' + (st.live ? ' live' : '') + '">' + esc(st.text) + '</span>' +
+      '<span class="prog"><i style="width:' + Math.min(100, x.study / G * 100).toFixed(1) + '%"></i></span>' +
+      '<span class="fig">Today ' + hm(x.study) + ' of ' + hm(G) + ' study' + (P.kind === 'chess' ? ' · chess ' + hm(x.chess) + ' of ' + hm(cap(P)) : sumActs(x) >= 60 ? ' · other ' + hm(sumActs(x)) : '') + '</span>' +
+      (note ? '<span class="nt">' + esc(note) + '</span>' : '') + '</button>';
+  });
+  if (ids().length < 2) cards.push('<div class="card add"><span class="nm">Track your own time too</span><span class="st">Add yourself on your own phone. You get a study timer, your own activities, and you can both see each other.</span><form id="fAddMe" class="row2"><input id="newName" maxlength="24" placeholder="Your name" required><button class="btn solid" type="submit">Add me</button></form></div>');
+  const html = cards.join('');
+  if (html !== lastFam && !(document.activeElement && document.activeElement.id === 'newName')) { $('fam').innerHTML = html; lastFam = html; }
+}
+$('fam').addEventListener('click', e => {
+  const c = e.target.closest('.card[data-id]'); if (!c) return;
+  view = c.dataset.id; lastFam = ''; calFor = null; render();
+});
+$('fam').addEventListener('submit', e => {
+  if (e.target.id !== 'fAddMe') return;
+  e.preventDefault();
+  const name = $('newName').value.trim(); if (!name) return;
+  $('newName').blur();
+  let newId = null;
+  act(d => {
+    let n = 2; while (d.people['p' + n]) n++;
+    newId = 'p' + n;
+    d.people[newId] = newPerson(name, 'free', HERE);
+  }).then(ok => {
+    if (!ok) return;
+    me = view = newId; try { localStorage.setItem(LSME, me); } catch (e) {}
+    lastFam = ''; calFor = null; render();
+  });
+});
 
 function render() {
   if (!ready) return;
-  const now = new Date(), k = keyOf(now), t = dayTotals(k), G = sg(), C = cc(), T = S.timer;
-  const open = t.study >= G, over = t.chess - C;
-  $('today').textContent = parseKey(k).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' }) + (sameTZ ? '' : ' (' + tzName + ' time, now ' + clock(Date.now()) + ')') + ' · ' + hm(G) + ' study, then ' + hm(C) + ' chess';
+  pickIds();
+  renderFam();
+  const P = person(view), tz = tzOf(P), k = todayOf(P), t = dayTotals(P, k), G = goal(P), T = P.timer;
+  const mine = view === me;
+  $('today').textContent = (mine ? '' : P.name + ' · ') + longDay(k) + (tz === HERE ? '' : ' (' + tzName(tz) + ' time, now ' + clockIn(tz, Date.now()) + ')') + ' · goal ' + hm(G) + ' study' + (P.kind === 'chess' ? ', then ' + hm(cap(P)) + ' chess' : '');
+  $('viewChess').hidden = P.kind !== 'chess';
+  $('viewFree').hidden = P.kind === 'chess';
+  const since = T.mode ? clockIn(tz, T.startedAt) + (tz === HERE ? '' : ' ' + tzName(tz) + ' time') : '';
 
-  $('tStudy').textContent = hms(t.study);
-  $('aStudy').setAttribute('stroke-dasharray', Math.min(100, t.study / G * 100) + ' 100');
-  $('aStudy').setAttribute('opacity', t.study > 0 ? 1 : 0);
-  $('pStudy').textContent = open ? (t.study - G >= 60 ? 'Goal done, +' + hm(t.study - G) + ' extra' : 'Goal done. Chess is open.') : hm(G - t.study) + ' to go';
-  $('fStudy').classList.toggle('on', T.mode === 'study');
-
-  $('tChess').textContent = over > 0 ? '+' + hms(over) : hms(C - t.chess);
-  $('lChess').textContent = over > 0 ? 'over the limit' : 'chess left';
-  $('aChess').setAttribute('stroke-dasharray', (C ? Math.min(100, t.chess / C * 100) : 100) + ' 100');
-  $('aChess').setAttribute('opacity', t.chess > 0 ? 1 : 0);
-  $('fChess').classList.toggle('on', T.mode === 'chess');
-  $('fChess').classList.toggle('over', over > 0);
-  $('pChess').textContent = over > 0 ? 'Over by ' + hm(over) + '. Logged.' : open ? hm(C - t.chess) + ' left today' : 'Opens after study';
-
-  $('bStudy').setAttribute('aria-pressed', T.mode === 'study');
-  $('bChess').setAttribute('aria-pressed', T.mode === 'chess');
-  $('bStudy').textContent = T.mode === 'study' ? 'Pause study' : 'Study';
-  $('bChess').textContent = T.mode === 'chess' ? 'Pause chess' : open ? 'Chess' : 'Chess (locked)';
-  $('bChess').disabled = !open && T.mode !== 'chess';
-  $('bStop').hidden = !T.mode;
-
-  $('note').textContent =
-    T.mode === 'study' ? 'Studying since ' + clock(T.startedAt) + '.' :
-    T.mode === 'chess' ? (over > 0 ? 'Time is up. Extra minutes count against the streak.' : 'Playing since ' + clock(T.startedAt) + '.') :
-    open ? (over > 0 ? 'Chess went over today.' : 'Study done. Press Chess when ready.') : 'Press Study to start the clock.';
-  if (T.mode === 'study' && open && !alerted.s) { alerted.s = 1; beep(2, 880); }
-  if (T.mode === 'chess' && C - t.chess <= 300 && over <= 0 && !alerted.w) { alerted.w = 1; beep(1, 660); }
-  if (T.mode === 'chess' && over > 0 && !alerted.c) { alerted.c = 1; beep(4, 520); }
-
-  const st = streaks();
-  $('streak').textContent = st.cur; $('best').textContent = st.best;
-  let ws = 0, wc = 0, wo = 0;
-  for (let i = 0; i < 7; i++) {
-    const x = dayTotals(addDays(k, -i));
-    ws += x.study; wc += x.chess; wo += Math.max(0, x.chess - C);
+  if (P.kind === 'chess') {
+    const C = cap(P), open = t.study >= G, over = t.chess - C;
+    $('tStudy').textContent = hms(t.study);
+    $('aStudy').setAttribute('stroke-dasharray', Math.min(100, t.study / G * 100) + ' 100');
+    $('aStudy').setAttribute('opacity', t.study > 0 ? 1 : 0);
+    $('pStudy').textContent = open ? (t.study - G >= 60 ? 'Goal done, +' + hm(t.study - G) + ' extra' : 'Goal done. Chess is open.') : hm(G - t.study) + ' to go';
+    $('fStudy').classList.toggle('on', T.mode === 'study');
+    $('tChess').textContent = over > 0 ? '+' + hms(over) : hms(C - t.chess);
+    $('lChess').textContent = over > 0 ? 'over the limit' : 'chess left';
+    $('aChess').setAttribute('stroke-dasharray', (C ? Math.min(100, t.chess / C * 100) : 100) + ' 100');
+    $('aChess').setAttribute('opacity', t.chess > 0 ? 1 : 0);
+    $('fChess').classList.toggle('on', T.mode === 'chess');
+    $('fChess').classList.toggle('over', over > 0);
+    $('pChess').textContent = over > 0 ? 'Over by ' + hm(over) + '. Logged.' : open ? hm(C - t.chess) + ' left today' : 'Opens after study';
+    $('bStudy').setAttribute('aria-pressed', T.mode === 'study');
+    $('bChess').setAttribute('aria-pressed', T.mode === 'chess');
+    $('bStudy').textContent = T.mode === 'study' ? 'Pause study' : 'Study';
+    $('bChess').textContent = T.mode === 'chess' ? 'Pause chess' : open ? 'Chess' : 'Chess (locked)';
+    $('bChess').disabled = !open && T.mode !== 'chess';
+    $('bStop').hidden = !T.mode;
+    $('note').textContent = T.mode === 'study' ? 'Studying since ' + since + '.' :
+      T.mode === 'chess' ? (over > 0 ? 'Time is up. Extra minutes count against the streak.' : 'Playing since ' + since + '.') :
+      open ? (over > 0 ? 'Chess went over today.' : 'Study done. Press Chess when ready.') : 'Press Study to start the clock.';
+  } else {
+    const run = T.mode ? (Date.now() - T.startedAt) / 1000 : 0, studying = T.mode === 'study';
+    const other = T.mode && T.mode !== 'study';
+    $('tSolo').textContent = other ? hms(run) : hms(t.study);
+    $('lSolo').textContent = other ? label(T.mode).toLowerCase() + ' now' : 'studied today';
+    $('aSolo').setAttribute('stroke-dasharray', Math.min(100, t.study / G * 100) + ' 100');
+    $('aSolo').setAttribute('opacity', t.study > 0 ? 1 : 0);
+    $('hSolo').textContent = T.mode ? label(T.mode) : 'Study';
+    $('pSolo').textContent = t.study >= G ? 'Goal done' + (t.study - G >= 60 ? ', +' + hm(t.study - G) + ' extra' : '') : hm(G - t.study) + ' of study to go';
+    $('fSolo').classList.toggle('on', !!T.mode);
+    const modes = ['study'].concat(P.acts.map(a => 'a:' + a));
+    const acts = modes.map(m => '<button class="' + (m === 'study' ? 'study' : '') + '" data-m="' + esc(m) + '" aria-pressed="' + (T.mode === m) + '">' + (T.mode === m ? 'Pause ' : '') + esc(label(m)) + '</button>').join('');
+    if (lastActs !== acts) { $('acts').innerHTML = acts; lastActs = acts; }
+    $('bStop2').hidden = !T.mode;
+    $('note').textContent = T.mode ? label(T.mode) + ' since ' + since + '.' : 'Tap Study or an activity to start.';
   }
-  $('wStudy').textContent = hm(ws); $('wChess').textContent = hm(wc); $('wOver').textContent = hm(wo);
-  $('wOverBox').classList.toggle('bad', wo > 0);
 
-  renderCal();
-  if (!$('fSet').contains(document.activeElement)) { $('setStudy').value = S.plan.study; $('setChess').value = S.plan.chess; }
+  if (mine) alarms();
+
+  // notes
+  $('noteLabel').textContent = mine ? "What I'm studying today" : 'What ' + P.name + ' is studying today';
   if (document.activeElement !== $('noteText') && !noteTimer) {
-    const n = (S.days[k] && S.days[k].note) || '';
+    const n = (P.days[k] && P.days[k].note) || '';
     if ($('noteText').value !== n) $('noteText').value = n;
   }
+
+  // stats
+  const st = streaks(P);
+  $('streak').textContent = st.cur; $('best').textContent = st.best;
+  let ws = 0, wo = 0;
+  for (let i = 0; i < 7; i++) { const x = dayTotals(P, addDays(k, -i)); ws += x.study; wo += P.kind === 'chess' ? x.chess : sumActs(x); }
+  $('wStudy').textContent = hm(ws); $('wOther').textContent = hm(wo);
+  $('wOtherLab').textContent = P.kind === 'chess' ? 'chess in the last 7 days' : 'other activities, last 7 days';
+
+  renderScore();
+  renderCal(P);
+  renderForms(P);
 }
+
+let lastScore = '';
+function renderScore() {
+  const list = ids().map(id => ({ id, P: person(id), s: weekStudy(person(id)) })).sort((a, b) => b.s - a.s);
+  $('scoreBox').hidden = list.length < 2;
+  if (list.length < 2) return;
+  const max = Math.max(list[0].s, 60);
+  const html = list.map((r, i) => '<div class="srow' + (i === 0 && r.s > list[1].s ? ' lead' : '') + '"><b>' + esc(r.P.name) + (r.id === me ? ' (you)' : '') + '</b><div class="bar"><i style="width:' + (r.s / max * 100).toFixed(1) + '%"></i></div><span>' + hm(r.s) + '</span></div>').join('');
+  if (html !== lastScore) { $('score').innerHTML = html; lastScore = html; }
+  const gap = list[0].s - list[1].s;
+  $('leadMsg').textContent = gap < 60 ? 'Neck and neck this week.' : list[0].P.name + ' is ahead by ' + hm(gap) + '. Weeks run Monday to Sunday in each person\u2019s own time zone.';
+}
+
+let lastCal = '';
+function renderCal(P) {
+  const todayK = todayOf(P);
+  if (calFor !== view) { calFor = view; calMonth = parseKey(todayK); calMonth.setDate(1); selKey = todayK; $('adjDate').value = todayK; lastCal = ''; }
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
+  const firstK = Object.keys(P.days).sort()[0];
+  const cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => '<div class="dow">' + d + '</div>');
+  for (let i = 0; i < first; i++) cells.push('<div class="blank"></div>');
+  for (let d = 1; d <= n; d++) {
+    const k = ymd(y, m, d), x = dayTotals(P, k), future = k > todayK;
+    let cls = 'day';
+    if (!future && (x.study || x.chess)) cls += isKept(P, x) ? ' kept' : (k === todayK && (P.kind !== 'chess' || x.chess <= cap(P))) ? ' part' : ' part miss';
+    else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
+    if (k === todayK) cls += ' today';
+    if (k === selKey) cls += ' sel';
+    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + (P.days[k] && P.days[k].note ? '<i title="Has a note"></i>' : '') + '</span><span class="h">' + (x.study >= 60 ? hm(x.study) : '') + '</span></button>');
+  }
+  const html = cells.join('');
+  if (html !== lastCal) { $('cal').innerHTML = html; lastCal = html; }
+  renderDetail(P);
+}
+function renderDetail(P) {
+  const x = dayTotals(P, selKey), d = P.days[selKey] || {}, G = goal(P), tz = tzOf(P);
+  const el = $('detail'); el.textContent = '';
+  const h = document.createElement('h3');
+  h.textContent = longDay(selKey);
+  const parts = ['Study ' + hm(x.study) + (x.study > G ? ' (' + hm(x.study - G) + ' extra)' : '')];
+  if (P.kind === 'chess') parts.push('Chess ' + hm(x.chess) + (x.chess > cap(P) ? ' (' + hm(x.chess - cap(P)) + ' over)' : ''));
+  for (const a in x.a) if (x.a[a] >= 60) parts.push(a + ' ' + hm(x.a[a]));
+  parts.push(isKept(P, x) ? 'Goal met' : x.study >= G ? 'Chess went over' : 'Study goal not met');
+  const p = document.createElement('p'); p.textContent = parts.join(' · ');
+  el.append(h, p);
+  if (d.note) { const n = document.createElement('p'); n.className = 'daynote'; n.textContent = d.note; el.append(n); }
+  if (d.sessions && d.sessions.length) {
+    const ul = document.createElement('ul');
+    d.sessions.forEach(s => {
+      const li = document.createElement('li');
+      li.textContent = label(s.m) + ' ' + (s.manual ? (s.secs < 0 ? '−' : '+') + hm(Math.abs(s.secs)) + ' added by hand' : clockIn(tz, s.s) + '–' + clockIn(tz, s.e) + ' (' + hm(s.secs) + ')');
+      ul.append(li);
+    });
+    el.append(ul);
+    if (tz !== HERE) { const z = document.createElement('p'); z.className = 'msg'; z.textContent = 'Times in ' + tzName(tz) + ' time.'; el.append(z); }
+  }
+}
+$('cal').addEventListener('click', e => {
+  const b = e.target.closest('.day'); if (!b || b.disabled) return;
+  selKey = b.dataset.k; $('adjDate').value = selKey; lastCal = ''; renderCal(person(view));
+});
+$('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); lastCal = ''; renderCal(person(view)); });
+$('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); lastCal = ''; renderCal(person(view)); });
+
+/* ---------- forms ---------- */
+const ZONES = ['America/New_York', 'America/Chicago', 'America/Los_Angeles', 'Europe/London', 'Europe/Berlin', 'Europe/Tirane', 'Europe/Athens', 'Europe/Istanbul', 'Asia/Dubai'];
+let formFor = null;
+function renderForms(P) {
+  const modes = ['study'].concat(P.kind === 'chess' ? ['chess'] : P.acts.map(a => 'a:' + a));
+  const opts = modes.map(m => '<option value="' + esc(m) + '">' + esc(label(m)) + '</option>').join('');
+  if ($('adjMode').dataset.o !== opts) { $('adjMode').innerHTML = opts; $('adjMode').dataset.o = opts; }
+  const people = ids().map(id => '<option value="' + id + '">' + esc(person(id).name) + '</option>').join('');
+  if ($('meSel').dataset.o !== people) { $('meSel').innerHTML = people; $('meSel').dataset.o = people; }
+  $('meSel').value = me;
+  $('planTitle').textContent = (view === me ? 'My plan' : P.name + "'s plan");
+  $('setChessL').hidden = P.kind !== 'chess';
+  $('setActsL').hidden = P.kind === 'chess';
+  if (!$('fSet').contains(document.activeElement) && (formFor !== view + ver)) {
+    formFor = view + ver;
+    $('setName').value = P.name;
+    $('setStudy').value = Math.round(goal(P) / 60);
+    $('setChess').value = Math.round(cap(P) / 60);
+    $('setActs').value = P.acts.join(', ');
+    const zones = [...new Set([tzOf(P), HERE].concat(ZONES))];
+    $('setTz').innerHTML = zones.map(z => '<option value="' + esc(z) + '">' + esc(tzName(z)) + '</option>').join('');
+    $('setTz').value = tzOf(P);
+  }
+}
+$('fAdj').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = view, P = person(id), key = $('adjDate').value, mode = $('adjMode').value, min = Math.round(Number($('adjMin').value));
+  if (!key || !min) { $('adjMsg').textContent = 'Pick a day and a number of minutes.'; return; }
+  if (key > todayOf(P)) { $('adjMsg').textContent = 'That day has not happened yet.'; return; }
+  act(d => addTo(d.people[id], key, mode, min * 60, { m: mode, manual: true, secs: min * 60, e: Date.now() }))
+    .then(ok => { if (ok) $('adjMsg').textContent = (min > 0 ? 'Added ' : 'Took away ') + Math.abs(min) + ' min of ' + label(mode) + ' for ' + P.name + ' on ' + parseKey(key).toLocaleDateString() + '.'; });
+});
+$('bUndo').addEventListener('click', () => {
+  const id = view; let msg = 'Nothing to undo.';
+  act(d => {
+    const P = d.people[id];
+    const k = Object.keys(P.days).filter(k => P.days[k].sessions && P.days[k].sessions.length)
+      .sort((a, b) => P.days[b].sessions.at(-1).e - P.days[a].sessions.at(-1).e)[0];
+    if (!k) return false;
+    const last = P.days[k].sessions.pop();
+    if (isAct(last.m)) { const n = last.m.slice(2); P.days[k].a = P.days[k].a || {}; P.days[k].a[n] = Math.max(0, (P.days[k].a[n] || 0) - last.secs); }
+    else P.days[k][last.m] = Math.max(0, (P.days[k][last.m] || 0) - last.secs);
+    msg = 'Removed ' + hm(Math.abs(last.secs)) + ' of ' + label(last.m) + ' from ' + parseKey(k).toLocaleDateString() + '.';
+  }).then(() => { $('adjMsg').textContent = msg; });
+});
+$('fSet').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = view, name = $('setName').value.trim() || 'Me';
+  const study = Math.max(1, Math.round(Number($('setStudy').value)) || 120);
+  const chess = Math.max(0, Math.round(Number($('setChess').value)) || 0);
+  const acts = [...new Set($('setActs').value.split(',').map(s => s.trim().slice(0, 20)).filter(Boolean))].slice(0, 8);
+  const tz = $('setTz').value;
+  document.activeElement.blur();
+  act(d => {
+    const P = d.people[id];
+    if (P.timer.mode && isAct(P.timer.mode) && !acts.includes(P.timer.mode.slice(2)) && P.kind !== 'chess') stopIn(P);
+    P.name = name; P.tz = tz;
+    P.plan = P.kind === 'chess' ? { study, chess } : { study };
+    if (P.kind !== 'chess') P.acts = acts;
+  }).then(ok => { if (ok) { formFor = null; $('setMsg').textContent = 'Saved.'; } });
+});
+$('meSel').addEventListener('change', () => {
+  me = $('meSel').value; view = me; try { localStorage.setItem(LSME, me); } catch (e) {}
+  lastFam = ''; calFor = null; render();
+});
 
 /* ---------- daily notes ---------- */
 let noteTimer = null;
@@ -476,107 +805,24 @@ function saveNote() {
   clearTimeout(noteTimer); noteTimer = null;
   if (!ready) return;
   if (busy) { noteTimer = setTimeout(saveNote, 400); return; }
-  const key = todayKey(), text = $('noteText').value.trim();
+  const id = view, key = todayOf(person(id)), text = $('noteText').value.trim();
   act(d => {
-    const x = d.days[key] || (d.days[key] = { study: 0, chess: 0, sessions: [] });
+    const P = d.people[id], x = P.days[key] || (P.days[key] = { study: 0, chess: 0, sessions: [] });
     if ((x.note || '') === text) return false;
     if (text) x.note = text; else delete x.note;
   }).then(() => { $('noteMsg').textContent = text ? 'Saved' : ''; });
 }
-$('noteText').addEventListener('input', () => {
-  $('noteMsg').textContent = 'Saving…';
-  clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 1000);
-});
+$('noteText').addEventListener('input', () => { $('noteMsg').textContent = 'Saving…'; clearTimeout(noteTimer); noteTimer = setTimeout(saveNote, 1000); });
 $('noteText').addEventListener('blur', () => { if (noteTimer) saveNote(); });
-
-let lastCal = '';
-function renderCal() {
-  const y = calMonth.getFullYear(), m = calMonth.getMonth(), todayK = todayKey();
-  $('calTitle').textContent = calMonth.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  const first = (new Date(y, m, 1).getDay() + 6) % 7, n = new Date(y, m + 1, 0).getDate();
-  const firstK = Object.keys(S.days).sort()[0];
-  const cells = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => '<div class="dow">' + d + '</div>');
-  for (let i = 0; i < first; i++) cells.push('<div class="blank"></div>');
-  for (let d = 1; d <= n; d++) {
-    const k = ymd(y, m, d), x = dayTotals(k), future = k > todayK;
-    let cls = 'day';
-    if (!future && (x.study || x.chess)) cls += isKept(x) ? ' kept' : (k === todayK && x.chess <= cc()) ? ' part' : ' part miss';
-    else if (!future && k < todayK && firstK && k > firstK) cls += ' miss';
-    if (k === todayK) cls += ' today';
-    if (k === selKey) cls += ' sel';
-    cells.push('<button class="' + cls + '" data-k="' + k + '"' + (future ? ' disabled' : '') + '><span class="n">' + d + (S.days[k] && S.days[k].note ? '<i title="Has a note"></i>' : '') + '</span><span class="h">' + (x.study >= 60 ? hm(x.study) : '') + '</span></button>');
-  }
-  const html = cells.join('');
-  if (html !== lastCal) { $('cal').innerHTML = html; lastCal = html; }
-  renderDetail();
-}
-function renderDetail() {
-  const x = dayTotals(selKey), d = S.days[selKey] || {}, C = cc(), G = sg();
-  const el = $('detail'); el.textContent = '';
-  const h = document.createElement('h3');
-  h.textContent = parseKey(selKey).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
-  const p = document.createElement('p');
-  p.textContent = 'Study ' + hm(x.study) + (x.study > G ? ' (' + hm(x.study - G) + ' extra)' : '') + ' · Chess ' + hm(x.chess) + (x.chess > C ? ' (' + hm(x.chess - C) + ' over)' : '') + ' · ' + (isKept(x) ? 'Goal met' : x.study >= G ? 'Chess went over' : 'Study goal not met');
-  el.append(h, p);
-  if (d.note) {
-    const n = document.createElement('p');
-    n.className = 'daynote'; n.textContent = d.note;
-    el.append(n);
-  }
-  if (d.sessions && d.sessions.length) {
-    const ul = document.createElement('ul');
-    d.sessions.forEach(s => {
-      const li = document.createElement('li');
-      li.textContent = (s.m === 'study' ? 'Study ' : 'Chess ') + (s.manual ? (s.secs < 0 ? '−' : '+') + hm(Math.abs(s.secs)) + ' added by hand' : clock(s.s) + '–' + clock(s.e) + ' (' + hm(s.secs) + ')');
-      ul.append(li);
-    });
-    el.append(ul);
-  }
-}
-$('cal').addEventListener('click', e => {
-  const b = e.target.closest('.day'); if (!b || b.disabled) return;
-  selKey = b.dataset.k; $('adjDate').value = selKey; lastCal = ''; renderCal();
-});
-$('calPrev').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCal(); });
-$('calNext').addEventListener('click', () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCal(); });
-
-/* ---------- forms ---------- */
-$('adjDate').value = todayKey();
-$('fAdj').addEventListener('submit', e => {
-  e.preventDefault();
-  const key = $('adjDate').value, mode = $('adjMode').value, min = Math.round(Number($('adjMin').value));
-  if (!key || !min) { $('adjMsg').textContent = 'Pick a day and a number of minutes.'; return; }
-  if (key > todayKey()) { $('adjMsg').textContent = 'That day has not happened yet.'; return; }
-  act(d => addTo(d, key, mode, min * 60, { m: mode, manual: true, secs: min * 60, e: Date.now() }))
-    .then(() => { $('adjMsg').textContent = (min > 0 ? 'Added ' : 'Took away ') + Math.abs(min) + ' min of ' + mode + ' on ' + parseKey(key).toLocaleDateString() + '.'; });
-});
-$('bUndo').addEventListener('click', () => {
-  let msg = 'Nothing to undo.';
-  act(d => {
-    const k = Object.keys(d.days).filter(k => d.days[k].sessions && d.days[k].sessions.length).sort((a, b) => {
-      const la = d.days[a].sessions.at(-1).e, lb = d.days[b].sessions.at(-1).e; return lb - la;
-    })[0];
-    if (!k) return false;
-    const last = d.days[k].sessions.pop();
-    d.days[k][last.m] = Math.max(0, (d.days[k][last.m] || 0) - last.secs);
-    msg = 'Removed ' + hm(Math.abs(last.secs)) + ' of ' + last.m + ' from ' + parseKey(k).toLocaleDateString() + '.';
-  }).then(() => { $('adjMsg').textContent = msg; });
-});
-$('fSet').addEventListener('submit', e => {
-  e.preventDefault();
-  const v = { study: Math.max(1, Math.round(Number($('setStudy').value)) || 100), chess: Math.max(0, Math.round(Number($('setChess').value)) || 0) };
-  document.activeElement.blur();
-  act(d => { d.plan = v; }).then(() => { $('setMsg').textContent = 'Plan saved: ' + hm(v.study * 60) + ' study, then ' + hm(v.chess * 60) + ' chess.'; });
-});
 
 /* ---------- share ---------- */
 const link = () => location.origin + location.pathname + '#' + code;
 $('bCopy').addEventListener('click', async () => {
-  try { await navigator.clipboard.writeText(link()); $('shareMsg').textContent = 'Link copied. Send it to him.'; }
+  try { await navigator.clipboard.writeText(link()); $('shareMsg').textContent = 'Link copied.'; }
   catch (e) { $('shareMsg').textContent = link(); }
 });
 $('bLeave').addEventListener('click', () => {
-  try { localStorage.removeItem(LS); } catch (e) {}
+  try { localStorage.removeItem(LS); localStorage.removeItem(LSME); } catch (e) {}
   history.replaceState(null, '', location.pathname); location.reload();
 });
 
